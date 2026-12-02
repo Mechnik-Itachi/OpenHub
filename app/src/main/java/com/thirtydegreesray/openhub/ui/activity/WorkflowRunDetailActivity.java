@@ -7,6 +7,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.MenuItem;
+import android.widget.PopupMenu;
+import android.content.DialogInterface;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -77,6 +80,7 @@ public class WorkflowRunDetailActivity extends BaseActivity<WorkflowRunDetailPre
         setToolbarBackEnable();
         setToolbarTitle(getString(R.string.workflow_run));
         getSupportActionBar().setDisplayShowTitleEnabled(true);
+        runStatus.setOnClickListener(v -> showRunActionsMenu());
     }
 
     @Override protected void onResume() {
@@ -92,6 +96,34 @@ public class WorkflowRunDetailActivity extends BaseActivity<WorkflowRunDetailPre
     @Override protected void onDestroy() {
         progressHandler.removeCallbacks(progressPoll);
         super.onDestroy();
+    }
+
+    private void showRunActionsMenu() {
+        PopupMenu menu = new PopupMenu(this, runStatus);
+        menu.getMenu().add(0, 1, 0, R.string.action_rerun_all);
+        menu.getMenu().add(0, 2, 1, R.string.action_rerun_failed);
+        menu.getMenu().add(0, 3, 2, R.string.action_cancel_run);
+        menu.getMenu().add(0, 4, 3, R.string.action_delete_logs);
+        menu.getMenu().add(0, 5, 4, R.string.action_delete_run);
+        menu.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == 1) confirmAction(R.string.confirm_rerun_all, () -> mPresenter.rerunWorkflow());
+            else if (id == 2) confirmAction(R.string.confirm_rerun_failed, () -> mPresenter.rerunFailedJobs());
+            else if (id == 3) confirmAction(R.string.confirm_cancel_run, () -> mPresenter.cancelWorkflow());
+            else if (id == 4) confirmAction(R.string.confirm_delete_logs, () -> mPresenter.deleteWorkflowRunLogs());
+            else if (id == 5) confirmAction(R.string.confirm_delete_run, () -> mPresenter.deleteWorkflowRun());
+            return true;
+        });
+        menu.show();
+    }
+
+    private void confirmAction(int messageRes, final Runnable action) {
+        showConfirmDialog(getString(messageRes), getString(R.string.workflow_run),
+                getString(R.string.confirm), (dialog, which) -> action.run());
+    }
+
+    @Override public void onRunDeleted() {
+        finish();
     }
 
     @Override public void showRun(WorkflowRun run) {
@@ -172,7 +204,14 @@ public class WorkflowRunDetailActivity extends BaseActivity<WorkflowRunDetailPre
             String line = (artifact.getName() == null ? "Artifact" : artifact.getName())
                     + "  ·  " + StringUtils.getSizeString(artifact.getSizeInBytes());
             if (artifact.isExpired()) line += "  ·  " + getString(R.string.expired);
-            addText(artifactsContainer, line);
+            TextView artifactView = makeText(line, 14, false);
+            artifactView.setPadding(dp(16), dp(8), dp(16), dp(8));
+            artifactView.setOnLongClickListener(v -> {
+                confirmAction(R.string.confirm_delete_artifact,
+                        () -> mPresenter.deleteArtifact(artifact.getId()));
+                return true;
+            });
+            artifactsContainer.addView(artifactView);
         }
     }
 
