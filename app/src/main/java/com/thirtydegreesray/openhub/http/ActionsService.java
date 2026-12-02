@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.mvp.model.WorkflowArtifactAnnotation;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRun;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowJobsResponse;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowArtifactsResponse;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRunsResponse;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowsResponse;
@@ -64,6 +65,20 @@ public interface ActionsService {
             @Query("status") String status,
             @Query("branch") String branch,
             @Query("actor") String actor
+    );
+
+    /**
+     * Lists jobs and their steps for a specific workflow run.
+     */
+    @NonNull @GET("repos/{owner}/{repo}/actions/runs/{run_id}/jobs")
+    Observable<Response<WorkflowJobsResponse>> getWorkflowRunJobs(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("run_id") long runId,
+            @Query("page") int page,
+            @Query("per_page") int perPage,
+            @Query("filter") String filter
     );
 
     /**
