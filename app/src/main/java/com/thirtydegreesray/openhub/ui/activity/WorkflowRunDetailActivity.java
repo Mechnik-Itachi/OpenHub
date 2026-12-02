@@ -120,6 +120,13 @@ public class WorkflowRunDetailActivity extends BaseActivity<WorkflowRunDetailPre
                 }
             }
             card.addView(steps);
+
+            TextView logsLink = makeText(getString(R.string.view_job_logs), 13, true);
+            logsLink.setPadding(dp(8), dp(9), dp(2), dp(4));
+            logsLink.setTextColor(0xFF388BFD);
+            logsLink.setOnClickListener(v -> mPresenter.loadJobLogs(job.getId()));
+            card.addView(logsLink);
+
             card.setOnClickListener(v -> steps.setVisibility(
                     steps.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
         }
@@ -155,6 +162,11 @@ public class WorkflowRunDetailActivity extends BaseActivity<WorkflowRunDetailPre
                     + "\n" + (annotation.getMessage() == null ? "" : annotation.getMessage()), 13, false);
             annotationsContainer.addView(item);
         }
+    }
+
+    @Override public void showJobLogs(String logs) {
+        startActivity(CodeEditorActivity.createReadOnlyIntent(this,
+                R.string.workflow_job_logs, logs, "job.log"));
     }
 
     @Override public void showLoading() {

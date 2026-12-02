@@ -49,6 +49,18 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
 
     @BindView(R.id.code_edit) CodeEditor codeEdit;
 
+    private boolean readOnly;
+
+    public static Intent createReadOnlyIntent(@NonNull Context context, @StringRes int title,
+                                              @Nullable String text, @Nullable String fileName) {
+        Intent intent = new Intent(context, CodeEditorActivity.class);
+        intent.putExtra("title", title);
+        intent.putExtra("text", text);
+        intent.putExtra("readOnly", true);
+        intent.putExtra("draftPath", fileName);
+        return intent;
+    }
+
     @AutoAccess String text;
     @AutoAccess @StringRes int title;
     @AutoAccess String draftKey;
@@ -77,7 +89,9 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         setToolbarBackEnable();
         setToolbarTitle(getString(title));
         initialText = text == null ? "" : text;
+        readOnly = getIntent().getBooleanExtra("readOnly", false);
         codeEdit.setText(initialText);
+        codeEdit.setEditable(!readOnly);
         codeEdit.setTextSize(PrefUtils.getCodeFontSize());
         codeEdit.setWordwrap(PrefUtils.isCodeWrap());
         codeEdit.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
@@ -87,12 +101,13 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_code_editor, menu);
+        if (!readOnly) getMenuInflater().inflate(R.menu.menu_code_editor, menu);
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
+        if (readOnly) return super.onOptionsItemSelected(item);
         if (item.getItemId() == R.id.action_commit) {
             Intent data = new Intent();
             data.putExtra("text", codeEdit.getText().toString());
@@ -116,7 +131,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     }
 
     private boolean saveDraftIfChanged() {
-        if (draftKey == null) return false;
+        if (readOnly || draftKey == null) return false;
         String now = codeEdit.getText().toString();
         if (now.equals(initialText)) return false;
         daoSession.getEditDraftDao().insertOrReplace(new EditDraft(draftKey, draftOwner,
