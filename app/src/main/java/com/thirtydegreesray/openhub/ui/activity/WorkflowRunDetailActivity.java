@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -50,6 +52,17 @@ public class WorkflowRunDetailActivity extends BaseActivity<WorkflowRunDetailPre
     @BindView(R.id.artifacts_container) LinearLayout artifactsContainer;
     @BindView(R.id.annotations_container) LinearLayout annotationsContainer;
 
+    private final Handler progressHandler = new Handler(Looper.getMainLooper());
+    private boolean workflowActive = true;
+
+    private final Runnable progressPoll = new Runnable() {
+        @Override public void run() {
+            if (!workflowActive || isFinishing()) return;
+            if (mPresenter != null) mPresenter.refreshProgress();
+            progressHandler.postDelayed(this, 5000);
+        }
+    };
+
     @Override protected void setupActivityComponent(AppComponent appComponent) {
         DaggerActivityComponent.builder().appComponent(appComponent)
                 .activityModule(new ActivityModule(this)).build().inject(this);
@@ -66,10 +79,27 @@ public class WorkflowRunDetailActivity extends BaseActivity<WorkflowRunDetailPre
         getSupportActionBar().setDisplayShowTitleEnabled(true);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (workflowActive) progressHandler.postDelayed(progressPoll, 5000);
+    }
+
+    @Override protected void onPause() {
+        progressHandler.removeCallbacks(progressPoll);
+        super.onPause();
+    }
+
+    @Override protected void onDestroy() {
+        progressHandler.removeCallbacks(progressPoll);
+        super.onDestroy();
+    }
+
     @Override public void showRun(WorkflowRun run) {
         String title = StringUtils.isBlank(run.getDisplayTitle()) ? run.getName() : run.getDisplayTitle();
         runTitle.setText(title == null ? getString(R.string.workflow_run) : title);
         String status = run.getStatus();
+        workflowActive = "queued".equals(status) || "in_progress".equals(status);
+        if (!workflowActive) progressHandler.removeCallbacks(progressPoll);
         if (run.getConclusion() != null) status += " · " + run.getConclusion();
         runStatus.setText(status == null ? "" : status);
         StringBuilder info = new StringBuilder("#").append(run.getRunNumber());
