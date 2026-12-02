@@ -17,6 +17,7 @@ import com.thirtydegreesray.openhub.ui.activity.SearchActivity;
 import com.thirtydegreesray.openhub.ui.activity.SettingsActivity;
 import com.thirtydegreesray.openhub.ui.activity.SplashActivity;
 import com.thirtydegreesray.openhub.ui.activity.TrendingActivity;
+import com.thirtydegreesray.openhub.ui.activity.WorkflowRunDetailActivity;
 
 import dagger.Component;
 
@@ -40,4 +41,5 @@ public interface ActivityComponent {
     void inject(EditIssueActivity activity);
     void inject(CommitDetailActivity activity);
     void inject(TrendingActivity activity);
+    void inject(WorkflowRunDetailActivity activity);
 }
