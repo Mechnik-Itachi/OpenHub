@@ -149,12 +149,10 @@ public class WorkflowRunDetailActivity extends BaseActivity<WorkflowRunDetailPre
             String level = annotation.getAnnotationLevel() == null ? "notice"
                     : annotation.getAnnotationLevel().toUpperCase();
             String title = annotation.getTitle() == null ? level : annotation.getTitle();
-            TextView item = makeText(level + " · " + title + "
-"
+            TextView item = makeText(level + " · " + title + "\n"
                     + (annotation.getPath() == null ? "" : annotation.getPath())
                     + (annotation.getStartLine() > 0 ? ":" + annotation.getStartLine() : "")
-                    + "
-" + (annotation.getMessage() == null ? "" : annotation.getMessage()), 13, false);
+                    + "\n" + (annotation.getMessage() == null ? "" : annotation.getMessage()), 13, false);
             annotationsContainer.addView(item);
         }
     }
