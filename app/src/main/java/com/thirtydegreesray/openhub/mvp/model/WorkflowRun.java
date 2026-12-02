@@ -24,7 +24,15 @@ public class WorkflowRun {
     @SerializedName("html_url") private String htmlUrl;
     @SerializedName("created_at") private Date createdAt;
     @SerializedName("updated_at") private Date updatedAt;
+    @SerializedName("run_started_at") private Date runStartedAt;
+    @SerializedName("run_attempt") private int runAttempt;
+    @SerializedName("jobs_url") private String jobsUrl;
+    @SerializedName("logs_url") private String logsUrl;
+    @SerializedName("artifacts_url") private String artifactsUrl;
+    @SerializedName("workflow_url") private String workflowUrl;
+    @SerializedName("check_suite_url") private String checkSuiteUrl;
     private User actor;
+    @SerializedName("triggering_actor") private User triggeringActor;
 
     public long getId() {
         return id;
@@ -74,7 +82,39 @@ public class WorkflowRun {
         return updatedAt;
     }
 
+    public Date getRunStartedAt() {
+        return runStartedAt;
+    }
+
+    public int getRunAttempt() {
+        return runAttempt;
+    }
+
+    public String getJobsUrl() {
+        return jobsUrl;
+    }
+
+    public String getLogsUrl() {
+        return logsUrl;
+    }
+
+    public String getArtifactsUrl() {
+        return artifactsUrl;
+    }
+
+    public String getWorkflowUrl() {
+        return workflowUrl;
+    }
+
+    public String getCheckSuiteUrl() {
+        return checkSuiteUrl;
+    }
+
     public User getActor() {
         return actor;
+    }
+
+    public User getTriggeringActor() {
+        return triggeringActor;
     }
 }
