@@ -1,0 +1,141 @@
+package com.thirtydegreesray.openhub.mvp.presenter;
+
+import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.thirtydegreesray.openhub.dao.DaoSession;
+import com.thirtydegreesray.openhub.http.core.HttpObserver;
+import com.thirtydegreesray.openhub.http.core.HttpResponse;
+import com.thirtydegreesray.openhub.mvp.contract.IWorkflowRunDetailContract;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowArtifact;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowArtifactAnnotation;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowArtifactsResponse;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowJob;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowJobsResponse;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowRun;
+import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.inject.Inject;
+
+import retrofit2.Response;
+import rx.Observable;
+
+public class WorkflowRunDetailPresenter extends BasePresenter<IWorkflowRunDetailContract.View>
+        implements IWorkflowRunDetailContract.Presenter {
+
+    private static final int PER_PAGE = 100;
+
+    @AutoAccess String owner;
+    @AutoAccess String repo;
+    @AutoAccess long runId;
+
+    private int annotationRequestsRemaining;
+    private final ArrayList<WorkflowArtifactAnnotation> annotations = new ArrayList<>();
+
+    @Inject
+    public WorkflowRunDetailPresenter(DaoSession daoSession) {
+        super(daoSession);
+    }
+
+    @Override
+    public void onViewInitialized() {
+        super.onViewInitialized();
+        loadDetails();
+    }
+
+    @Override
+    public void loadDetails() {
+        mView.showLoading();
+        HttpObserver<WorkflowRun> runObserver = new HttpObserver<WorkflowRun>() {
+            @Override public void onError(Throwable error) {
+                mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
+            }
+            @Override public void onSuccess(HttpResponse<WorkflowRun> response) {
+                mView.showRun(response.body());
+                loadJobs();
+                loadArtifacts();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<WorkflowRun>() {
+            @Override public Observable<Response<WorkflowRun>> createObservable(boolean forceNetWork) {
+                return getActionsService().getWorkflowRun(forceNetWork, owner, repo, runId);
+            }
+        }, runObserver, false);
+    }
+
+    private void loadJobs() {
+        HttpObserver<WorkflowJobsResponse> observer = new HttpObserver<WorkflowJobsResponse>() {
+            @Override public void onError(Throwable error) {
+                mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
+            }
+            @Override public void onSuccess(HttpResponse<WorkflowJobsResponse> response) {
+                ArrayList<WorkflowJob> jobs = response.body().getJobs();
+                if (jobs == null) jobs = new ArrayList<>();
+                mView.showJobs(jobs);
+                loadAnnotations(jobs);
+                mView.hideLoading();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<WorkflowJobsResponse>() {
+            @Override public Observable<Response<WorkflowJobsResponse>> createObservable(boolean forceNetWork) {
+                return getActionsService().getWorkflowRunJobs(forceNetWork, owner, repo,
+                        runId, 1, PER_PAGE, "latest");
+            }
+        }, observer, false);
+    }
+
+    private void loadArtifacts() {
+        HttpObserver<WorkflowArtifactsResponse> observer = new HttpObserver<WorkflowArtifactsResponse>() {
+            @Override public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+            @Override public void onSuccess(HttpResponse<WorkflowArtifactsResponse> response) {
+                ArrayList<WorkflowArtifact> artifacts = response.body().getArtifacts();
+                mView.showArtifacts(artifacts == null ? new ArrayList<WorkflowArtifact>() : artifacts);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<WorkflowArtifactsResponse>() {
+            @Override public Observable<Response<WorkflowArtifactsResponse>> createObservable(boolean forceNetWork) {
+                return getActionsService().getWorkflowArtifacts(forceNetWork, owner, repo,
+                        runId, 1, PER_PAGE);
+            }
+        }, observer, false);
+    }
+
+    private void loadAnnotations(final ArrayList<WorkflowJob> jobs) {
+        annotations.clear();
+        annotationRequestsRemaining = jobs.size();
+        if (jobs.isEmpty()) {
+            mView.showAnnotations(annotations);
+            return;
+        }
+        for (final WorkflowJob job : jobs) {
+            HttpObserver<List<WorkflowArtifactAnnotation>> observer =
+                    new HttpObserver<List<WorkflowArtifactAnnotation>>() {
+                @Override public void onError(Throwable error) {
+                    finishAnnotationRequest();
+                }
+                @Override public void onSuccess(HttpResponse<List<WorkflowArtifactAnnotation>> response) {
+                    if (response.body() != null) annotations.addAll(response.body());
+                    finishAnnotationRequest();
+                }
+            };
+            generalRxHttpExecute(new IObservableCreator<List<WorkflowArtifactAnnotation>>() {
+                @Override public Observable<Response<List<WorkflowArtifactAnnotation>>> createObservable(boolean forceNetWork) {
+                    return getActionsService().getCheckRunAnnotations(forceNetWork, owner, repo,
+                            job.getId(), 1, PER_PAGE);
+                }
+            }, observer, false);
+        }
+    }
+
+    private void finishAnnotationRequest() {
+        annotationRequestsRemaining--;
+        if (annotationRequestsRemaining <= 0 && mView != null) {
+            mView.showAnnotations(annotations);
+        }
+    }
+}
