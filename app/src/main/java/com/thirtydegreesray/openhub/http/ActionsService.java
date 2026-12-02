@@ -3,6 +3,7 @@ package com.thirtydegreesray.openhub.http;
 import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRunsResponse;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowsResponse;
 
 import retrofit2.Response;
 import retrofit2.http.GET;
@@ -15,6 +16,19 @@ import rx.Observable;
  * GitHub Actions API.
  */
 public interface ActionsService {
+
+    /**
+     * Lists workflows in a repository.
+     */
+    @NonNull @GET("repos/{owner}/{repo}/actions/workflows")
+    Observable<Response<WorkflowsResponse>> getWorkflows(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Query("page") int page,
+            @Query("per_page") int perPage,
+            @Query("state") String state
+    );
 
     @NonNull @GET("repos/{owner}/{repo}/actions/runs")
     Observable<Response<WorkflowRunsResponse>> getWorkflowRuns(
