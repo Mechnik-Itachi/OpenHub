@@ -77,7 +77,10 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
         generalRxHttpExecute(new IObservableCreator<WorkflowRunsResponse>() {
             @Override
             public Observable<Response<WorkflowRunsResponse>> createObservable(boolean forceNetWork) {
-                return getActionsService().getWorkflowRuns(forceNetWork, user, repo, page, PER_PAGE);
+                return getActionsService().getWorkflowRuns(
+                        forceNetWork, user, repo, page, PER_PAGE,
+                        null, null, null, null
+                );
             }
         }, httpObserver, false);
     }
