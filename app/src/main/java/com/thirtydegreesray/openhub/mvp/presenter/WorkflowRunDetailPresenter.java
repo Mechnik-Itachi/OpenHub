@@ -4,6 +4,7 @@ import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.thirtydegreesray.openhub.dao.DaoSession;
 import com.thirtydegreesray.openhub.http.core.HttpObserver;
 import com.thirtydegreesray.openhub.http.core.HttpResponse;
+import com.thirtydegreesray.openhub.http.core.HttpSubscriber;
 import com.thirtydegreesray.openhub.mvp.contract.IWorkflowRunDetailContract;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowArtifact;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowArtifactAnnotation;
@@ -12,6 +13,7 @@ import com.thirtydegreesray.openhub.mvp.model.WorkflowJob;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowJobsResponse;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRun;
 import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
+import com.thirtydegreesray.openhub.util.WorkflowJobLogsClient;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,6 +65,23 @@ public class WorkflowRunDetailPresenter extends BasePresenter<IWorkflowRunDetail
                 return getActionsService().getWorkflowRun(forceNetWork, owner, repo, runId);
             }
         }, runObserver, false);
+    }
+
+
+    public void loadJobLogs(long jobId) {
+        HttpObserver<String> observer = new HttpObserver<String>() {
+            @Override public void onError(Throwable error) {
+                if (mView != null) mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override public void onSuccess(HttpResponse<String> response) {
+                if (mView != null && response.body() != null) {
+                    mView.showJobLogs(response.body());
+                }
+            }
+        };
+        generalRxHttpExecute(WorkflowJobLogsClient.getLogs(owner, repo, jobId),
+                new HttpSubscriber<>(observer));
     }
 
     private void loadJobs() {
