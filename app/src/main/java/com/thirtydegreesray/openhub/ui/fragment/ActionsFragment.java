@@ -13,7 +13,7 @@ import com.thirtydegreesray.openhub.mvp.model.WorkflowRun;
 import com.thirtydegreesray.openhub.mvp.presenter.ActionsPresenter;
 import com.thirtydegreesray.openhub.ui.adapter.WorkflowRunAdapter;
 import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
-import com.thirtydegreesray.openhub.util.AppOpener;
+import com.thirtydegreesray.openhub.ui.activity.WorkflowRunDetailActivity;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 
 import java.util.ArrayList;
@@ -83,8 +83,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
         WorkflowRun run = adapter.getData().get(position);
-        if (run.getHtmlUrl() != null) {
-            AppOpener.openInCustomTabsOrBrowser(getActivity(), run.getHtmlUrl());
-        }
+        WorkflowRunDetailActivity.show(getActivity(), mPresenter.getUser(),
+                mPresenter.getRepo(), run.getId());
     }
 }
