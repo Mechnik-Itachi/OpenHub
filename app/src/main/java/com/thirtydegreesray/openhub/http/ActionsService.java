@@ -22,7 +22,25 @@ public interface ActionsService {
             @Path("owner") String owner,
             @Path("repo") String repo,
             @Query("page") int page,
-            @Query("per_page") int perPage
+            @Query("per_page") int perPage,
+            @Query("event") String event,
+            @Query("status") String status,
+            @Query("branch") String branch,
+            @Query("actor") String actor
+    );
+
+    /**
+     * Returns workflow runs for a specific workflow.
+     * workflowId can be a numeric ID or a workflow file name (for example, android.yml).
+     */
+    @NonNull @GET("repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs")
+    Observable<Response<WorkflowRunsResponse>> getWorkflowRunsByWorkflow(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("workflow_id") String workflowId,
+            @Query("page") int page,
+            @Query("per_page") int perPage,
             @Query("event") String event,
             @Query("status") String status,
             @Query("branch") String branch,
