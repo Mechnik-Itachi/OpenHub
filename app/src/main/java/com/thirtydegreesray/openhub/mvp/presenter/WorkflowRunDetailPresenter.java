@@ -68,6 +68,48 @@ public class WorkflowRunDetailPresenter extends BasePresenter<IWorkflowRunDetail
     }
 
 
+    /** Refreshes only run status and jobs while the workflow is active. */
+    public void refreshProgress() {
+        if (mView == null) return;
+        HttpObserver<WorkflowRun> runObserver = new HttpObserver<WorkflowRun>() {
+            @Override public void onError(Throwable error) {
+                // Keep the current screen usable; the next polling cycle will retry.
+            }
+
+            @Override public void onSuccess(HttpResponse<WorkflowRun> response) {
+                if (mView == null || response.body() == null) return;
+                mView.showRun(response.body());
+                loadJobsForProgress();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<WorkflowRun>() {
+            @Override public Observable<Response<WorkflowRun>> createObservable(boolean forceNetWork) {
+                return getActionsService().getWorkflowRun(true, owner, repo, runId);
+            }
+        }, runObserver, false);
+    }
+
+    private void loadJobsForProgress() {
+        HttpObserver<WorkflowJobsResponse> observer = new HttpObserver<WorkflowJobsResponse>() {
+            @Override public void onError(Throwable error) {
+                // Retain the last successfully loaded jobs.
+            }
+
+            @Override public void onSuccess(HttpResponse<WorkflowJobsResponse> response) {
+                if (mView == null || response.body() == null) return;
+                ArrayList<WorkflowJob> jobs = response.body().getJobs();
+                mView.showJobs(jobs == null ? new ArrayList<WorkflowJob>() : jobs);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<WorkflowJobsResponse>() {
+            @Override public Observable<Response<WorkflowJobsResponse>> createObservable(boolean forceNetWork) {
+                return getActionsService().getWorkflowRunJobs(true, owner, repo,
+                        runId, 1, PER_PAGE, "latest");
+            }
+        }, observer, false);
+    }
+
+
     public void loadJobLogs(long jobId) {
         HttpObserver<String> observer = new HttpObserver<String>() {
             @Override public void onError(Throwable error) {
