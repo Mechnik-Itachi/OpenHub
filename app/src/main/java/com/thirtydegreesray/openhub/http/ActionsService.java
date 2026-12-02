@@ -2,6 +2,7 @@ package com.thirtydegreesray.openhub.http;
 
 import androidx.annotation.NonNull;
 
+import com.thirtydegreesray.openhub.mvp.model.WorkflowRun;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRunsResponse;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowsResponse;
 
@@ -59,6 +60,17 @@ public interface ActionsService {
             @Query("status") String status,
             @Query("branch") String branch,
             @Query("actor") String actor
+    );
+
+    /**
+     * Gets details of a specific workflow run.
+     */
+    @NonNull @GET("repos/{owner}/{repo}/actions/runs/{run_id}")
+    Observable<Response<WorkflowRun>> getWorkflowRun(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("run_id") long runId
     );
 
 }
