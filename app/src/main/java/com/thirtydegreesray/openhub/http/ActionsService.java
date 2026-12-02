@@ -2,6 +2,7 @@ package com.thirtydegreesray.openhub.http;
 
 import androidx.annotation.NonNull;
 
+import com.thirtydegreesray.openhub.mvp.model.WorkflowArtifactsResponse;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRun;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowJobsResponse;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRunsResponse;
