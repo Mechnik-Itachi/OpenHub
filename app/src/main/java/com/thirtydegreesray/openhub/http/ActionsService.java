@@ -23,6 +23,10 @@ public interface ActionsService {
             @Path("repo") String repo,
             @Query("page") int page,
             @Query("per_page") int perPage
+            @Query("event") String event,
+            @Query("status") String status,
+            @Query("branch") String branch,
+            @Query("actor") String actor
     );
 
 }
