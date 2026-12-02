@@ -3,6 +3,7 @@ package com.thirtydegreesray.openhub.http;
 import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRun;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowJobsResponse;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRunsResponse;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowsResponse;
 
@@ -63,16 +64,18 @@ public interface ActionsService {
     );
 
     /**
-     * Lists artifacts for a specific workflow run.
+     * Lists jobs and their steps for a specific workflow run.
+     * filter can be "latest" or "all"; null uses the API default.
      */
-    @NonNull @GET("repos/{owner}/{repo}/actions/runs/{run_id}/artifacts")
-    Observable<Response<WorkflowArtifactsResponse>> getWorkflowArtifacts(
+    @NonNull @GET("repos/{owner}/{repo}/actions/runs/{run_id}/jobs")
+    Observable<Response<WorkflowJobsResponse>> getWorkflowRunJobs(
             @Header("forceNetWork") boolean forceNetWork,
             @Path("owner") String owner,
             @Path("repo") String repo,
             @Path("run_id") long runId,
             @Query("page") int page,
-            @Query("per_page") int perPage
+            @Query("per_page") int perPage,
+            @Query("filter") String filter
     );
 
     /**
