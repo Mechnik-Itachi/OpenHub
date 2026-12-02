@@ -21,6 +21,7 @@ import java.util.List;
 import javax.inject.Inject;
 
 import retrofit2.Response;
+import okhttp3.ResponseBody;
 import rx.Observable;
 
 public class WorkflowRunDetailPresenter extends BasePresenter<IWorkflowRunDetailContract.View>
@@ -105,6 +106,79 @@ public class WorkflowRunDetailPresenter extends BasePresenter<IWorkflowRunDetail
             @Override public Observable<Response<WorkflowJobsResponse>> createObservable(boolean forceNetWork) {
                 return getActionsService().getWorkflowRunJobs(true, owner, repo,
                         runId, 1, PER_PAGE, "latest");
+            }
+        }, observer, false);
+    }
+
+
+    public void rerunWorkflow() {
+        executeRunAction("rerun", "Workflow run queued for rerun");
+    }
+
+    public void rerunFailedJobs() {
+        executeRunAction("rerun-failed", "Failed jobs queued for rerun");
+    }
+
+    public void cancelWorkflow() {
+        executeRunAction("cancel", "Workflow cancellation requested");
+    }
+
+    public void deleteWorkflowRun() {
+        executeRunAction("delete-run", "Workflow run deleted");
+    }
+
+    public void deleteWorkflowRunLogs() {
+        executeRunAction("delete-logs", "Workflow logs deleted");
+    }
+
+    public void deleteArtifact(final long artifactId) {
+        HttpObserver<ResponseBody> observer = new HttpObserver<ResponseBody>() {
+            @Override public void onError(Throwable error) {
+                if (mView != null) mView.showErrorToast(getErrorTip(error));
+            }
+            @Override public void onSuccess(HttpResponse<ResponseBody> response) {
+                if (mView != null) {
+                    mView.showSuccessToast("Artifact deleted");
+                    loadArtifacts();
+                }
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getActionsService().deleteWorkflowArtifact(true, owner, repo, artifactId);
+            }
+        }, observer, false);
+    }
+
+    private void executeRunAction(final String action, final String successMessage) {
+        HttpObserver<ResponseBody> observer = new HttpObserver<ResponseBody>() {
+            @Override public void onError(Throwable error) {
+                if (mView != null) mView.showErrorToast(getErrorTip(error));
+            }
+            @Override public void onSuccess(HttpResponse<ResponseBody> response) {
+                if (mView == null) return;
+                mView.showSuccessToast(successMessage);
+                if ("delete-run".equals(action)) {
+                    mView.onRunDeleted();
+                } else if ("delete-logs".equals(action)) {
+                    // Logs are not part of the detail response; no screen refresh needed.
+                } else {
+                    refreshProgress();
+                }
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                if ("rerun".equals(action)) {
+                    return getActionsService().rerunWorkflow(true, owner, repo, runId);
+                } else if ("rerun-failed".equals(action)) {
+                    return getActionsService().rerunFailedJobs(true, owner, repo, runId);
+                } else if ("cancel".equals(action)) {
+                    return getActionsService().cancelWorkflow(true, owner, repo, runId);
+                } else if ("delete-run".equals(action)) {
+                    return getActionsService().deleteWorkflowRun(true, owner, repo, runId);
+                }
+                return getActionsService().deleteWorkflowRunLogs(true, owner, repo, runId);
             }
         }, observer, false);
     }
