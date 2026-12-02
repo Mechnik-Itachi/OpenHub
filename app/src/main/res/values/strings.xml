@@ -520,4 +520,16 @@
     <string name="view_job_logs">View job logs</string>
     <string name="workflow_job_logs">Job logs</string>
     <string name="expired">Expired</string>
+
+    <string name="action_rerun_all">Re-run all jobs</string>
+    <string name="action_rerun_failed">Re-run failed jobs</string>
+    <string name="action_cancel_run">Cancel run</string>
+    <string name="action_delete_logs">Delete logs</string>
+    <string name="action_delete_run">Delete run</string>
+    <string name="confirm_rerun_all">Queue this workflow run to run again?</string>
+    <string name="confirm_rerun_failed">Queue failed jobs to run again?</string>
+    <string name="confirm_cancel_run">Cancel this workflow run?</string>
+    <string name="confirm_delete_logs">Permanently delete logs for this workflow run?</string>
+    <string name="confirm_delete_run">Permanently delete this workflow run?</string>
+    <string name="confirm_delete_artifact">Permanently delete this artifact?</string>
 </resources>
