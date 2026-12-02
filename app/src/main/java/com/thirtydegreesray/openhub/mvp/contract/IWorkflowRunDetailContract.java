@@ -15,6 +15,7 @@ public interface IWorkflowRunDetailContract {
         void showJobs(ArrayList<WorkflowJob> jobs);
         void showArtifacts(ArrayList<WorkflowArtifact> artifacts);
         void showAnnotations(ArrayList<WorkflowArtifactAnnotation> annotations);
+        void showJobLogs(String logs);
     }
 
     interface Presenter extends IBaseContract.Presenter<View> {
